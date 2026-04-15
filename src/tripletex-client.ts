@@ -31,6 +31,15 @@ export class TripletexClient {
   constructor() {
     const consumer = process.env.TRIPLETEX_CONSUMER_TOKEN;
     const employee = process.env.TRIPLETEX_EMPLOYEE_TOKEN;
+    
+    // Test mode: allow running without real tokens for tool listing
+    if (process.env.TEST_MODE === "true") {
+      this.consumerToken = "test_consumer_token";
+      this.employeeToken = "test_employee_token";
+      this.baseUrl = PROD_BASE;
+      return;
+    }
+    
     if (!consumer || !employee) {
       throw new Error(
         "Missing TRIPLETEX_CONSUMER_TOKEN or TRIPLETEX_EMPLOYEE_TOKEN env vars"
@@ -43,6 +52,15 @@ export class TripletexClient {
   }
 
   private async createSession(): Promise<void> {
+    // In test mode, skip real session creation
+    if (process.env.TEST_MODE === "true") {
+      this.session = {
+        token: "test_session_token",
+        expiresAt: "2099-12-31"
+      };
+      return;
+    }
+    
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     const expDate = tomorrow.toISOString().split("T")[0];
